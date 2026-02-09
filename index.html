@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رياضيات x موهبة</title>
+
+<style>
+/* RESET */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Tajawal", system-ui, sans-serif;
+}
+
+body {
+  background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+  color: #2d3748;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* خلفية الأشكال الهندسية */
+#geometric-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+  background: linear-gradient(135deg, rgba(30, 64, 175, 0.03) 0%, rgba(30, 64, 175, 0.01) 100%);
+}
+
+/* الهيدر */
+header {
+  position: relative;
+  z-index: 2;
+  background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);
+  padding: 20px 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(30, 64, 175, 0.15);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+header h1 {
+  font-size: 26px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #ffffff 0%, #e0e7ff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+#admin-toggle {
+  background: rgba(255, 255, 255, 0.95);
+  color: #1e40af;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(30, 64, 175, 0.2);
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+}
+
+#admin-toggle:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(30, 64, 175, 0.25);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+/* الفرق */
+.teams {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin: 30px 0;
+  padding: 0 16px;
+}
+
+.team-box {
+  background: white;
+  padding: 20px;
+  border-radius: 20px;
+  border: 2px solid #e2e8f0;
+  text-align: center;
+  width: 160px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.team-box::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+}
+
+.team-box:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+  border-color: #3b82f6;
+}
+
+.team-box input {
+  background: transparent;
+  border: none;
+  color: #1e293b;
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 12px;
+  width: 100%;
+  padding: 8px;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.team-box input:focus {
+  outline: none;
+  background: #f8fafc;
+}
+
+.team-score {
+  font-size: 32px;
+  font-weight: 800;
+  color: #1e40af;
+  text-shadow: 0 2px 4px rgba(30, 64, 175, 0.1);
+  background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* وسائل المساعدة */
+.powerups-container {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin: 20px 0;
+  padding: 0 16px;
+}
+
+.powerup {
+  background: white;
+  padding: 15px;
+  border-radius: 16px;
+  border: 2px solid #e2e8f0;
+  text-align: center;
+  width: 180px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+.powerup:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+.powerup.active {
+  border-color: #3b82f6;
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+}
+
+.powerup.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.powerup-icon {
+  font-size: 32px;
+  margin-bottom: 10px;
+  display: block;
+}
+
+.powerup-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1e40af;
+  margin-bottom: 5px;
+}
+
+.powerup-desc {
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+.powerup-count {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: #3b82f6;
+  color: white;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+/* الحاوية الرئيسية */
+.main-container {
+  position: relative;
+  z-index: 2;
+  max-width: 1200px;
+  margin: 0 auto 60px;
+  padding: 0 20px 30px;
+}
+
+/* عرض الفئات */
+#view-categories {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+  margin-top: 30px;
+}
+
+.category-card {
+  position: relative;
+  background: white;
+  border-radius: 24px;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+  border: 1px solid #e2e8f0;
+}
+
+.category-card:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+}
+
+.category-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(30, 64, 175, 0.9) 0%, rgba(30, 64, 175, 0.6) 100%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.category-card:hover::after {
+  opacity: 0.3;
+}
+
+.category-card img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.category-card:hover img {
+  transform: scale(1.05);
+}
+
+.category-card .cat-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(to top, rgba(15, 23, 42, 0.9) 0%, transparent 50%);
+  display: flex;
+  align-items: flex-end;
+  padding: 24px;
+  z-index: 1;
+}
+
+.category-card .cat-name {
+  color: white;
+  font-size: 20px;
+  font-weight: 700;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* عرض الأسئلة */
+#view-questions {
+  display: none;
+  animation: fadeIn 0.3s ease;
+}
+
+.questions-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 20px 0 30px;
+  padding: 20px;
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+.questions-header h2 {
+  font-size: 28px;
+  background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 800;
+}
+
+#back-to-categories {
+  background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 50px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(30, 64, 175, 0.2);
+}
+
+#back-to-categories:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(30, 64, 175, 0.25);
+}
+
+.questions-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.question-tile {
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  border-radius: 18px;
+  padding: 30px 20px;
+  text-align: center;
+  border: 2px solid #e2e8f0;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  height: 140px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.question-tile::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
+}
+
+.question-tile:hover {
+  background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  border-color: #3b82f6;
+}
+
+.question-tile:hover::before {
+  transform: scaleX(1);
+}
+
+.question-tile.used {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #94a3b8;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.question-tile.used::before {
+  display: none;
+}
+
+.question-tile.blocked {
+  background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+  border-color: #ef4444;
+  position: relative;
+  overflow: hidden;
+}
+
+.question-tile.blocked::after {
+  content: '🚫';
+  position: absolute;
+  font-size: 40px;
+  opacity: 0.3;
+  z-index: 1;
+}
+
+/* النقاط في البلاطة */
+.question-value {
+  font-size: 36px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 8px;
+  position: relative;
+  z-index: 2;
+}
+
+.question-number {
+  font-size: 16px;
+  color: #64748b;
+  margin-top: 5px;
+  position: relative;
+  z-index: 2;
+}
+
+/* ألوان مختلفة للقيم المختلفة */
+.question-tile[data-value="200"] .question-value {
+  background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.question-tile[data-value="400"] .question-value {
+  background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.question-tile[data-value="600"] .question-value {
+  background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* نافذة السؤال */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(15, 23, 42, 0.8);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+  backdrop-filter: blur(5px);
+}
+
+.modal {
+  background: white;
+  width: 90%;
+  max-width: 700px;
+  padding: 30px;
+  border-radius: 24px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+  position: relative;
+}
+
+.modal::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+  border-radius: 24px 24px 0 0;
+}
+
+.modal h3 {
+  font-size: 24px;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 800;
+}
+
+.question-image {
+  width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+  border-radius: 16px;
+  margin: 20px 0;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+#modal-question {
+  font-size: 18px;
+  line-height: 1.6;
+  color: #334155;
+  margin-top: 10px;
+  padding: 20px;
+  background: #f8fafc;
+  border-radius: 12px;
+  border-right: 4px solid #3b82f6;
+}
+
+.answer-box {
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+  padding: 20px;
+  border-radius: 16px;
+  border: 2px dashed #3b82f6;
+  margin-top: 20px;
+  display: none;
+}
+
+.answer-box strong {
+  color: #1e40af;
+  font-size: 18px;
+  display: block;
+  margin-bottom: 10px;
+}
+
+.modal-buttons {
+  margin-top: 30px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.btn {
+  padding: 14px 20px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  font-weight: 700;
+  color: white;
+  font-size: 16px;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-team {
+  background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+}
+
+.btn-team:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(30, 64, 175, 0.25);
+}
+
+.btn-wrong {
+  background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+}
+
+.btn-wrong:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(220, 38, 38, 0.25);
+}
+
+.btn-show {
+  background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+}
+
+.btn-show:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(5, 150, 105, 0.25);
+}
+
+.btn-block {
+  background: linear-gradient(135deg, #6b7280 0%, #9ca3af 100%);
+}
+
+.btn-block:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(107, 114, 128, 0.25);
+}
+
+/* تأثير وسائل المساعدة */
+.powerup-effect {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(255, 255, 255, 0.95);
+  padding: 30px;
+  border-radius: 20px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  z-index: 1000;
+  display: none;
+  text-align: center;
+  max-width: 500px;
+  width: 90%;
+  border: 3px solid #3b82f6;
+}
+
+.powerup-effect h3 {
+  color: #1e40af;
+  margin-bottom: 20px;
+  font-size: 24px;
+}
+
+.powerup-effect-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+/* لوحة التحكم */
+.admin-panel {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 90%;
+  max-width: 900px;
+  max-height: 85vh;
+  background: white;
+  border-radius: 24px;
+  border: 1px solid #e2e8f0;
+  padding: 30px;
+  z-index: 1000;
+  display: none;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+  overflow-y: auto;
+}
+
+.admin-panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+  border-radius: 24px 24px 0 0;
+}
+
+.admin-panel h2 {
+  margin-bottom: 24px;
+  background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 800;
+  font-size: 28px;
+  text-align: center;
+}
+
+.admin-section {
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.admin-section:last-child {
+  border-bottom: none;
+}
+
+.admin-panel label {
+  display: block;
+  color: #475569;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.admin-panel input[type="text"],
+.admin-panel textarea {
+  width: 100%;
+  padding: 14px;
+  margin: 4px 0 16px;
+  border-radius: 12px;
+  border: 2px solid #e2e8f0;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 15px;
+  transition: all 0.3s ease;
+}
+
+.admin-panel input[type="text"]:focus,
+.admin-panel textarea:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.admin-panel textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.admin-panel img {
+  border-radius: 12px;
+  margin: 8px 0;
+  border: 2px solid #e2e8f0;
+  max-width: 200px;
+  display: block;
+}
+
+.admin-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.close-admin {
+  background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+  flex: 1;
+}
+
+.reset-btn {
+  background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+  flex: 1;
+}
+
+/* أشكال هندسية رباعية */
+.geometric-shape {
+  position: absolute;
+  opacity: 0.15;
+  animation: float 20s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-20px) rotate(90deg);
+  }
+  50% {
+    transform: translateY(-40px) rotate(180deg);
+  }
+  75% {
+    transform: translateY(-20px) rotate(270deg);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* تنسيق للأجهزة المحمولة */
+@media (max-width: 768px) {
+  .teams, .powerups-container {
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  
+  .team-box, .powerup {
+    width: 90%;
+  }
+  
+  #view-categories {
+    grid-template-columns: 1fr;
+  }
+  
+  .questions-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .questions-header {
+    flex-direction: column;
+    gap: 16px;
+    text-align: center;
+  }
+  
+  .modal-buttons {
+    grid-template-columns: 1fr;
+  }
+  
+  .admin-panel {
+    padding: 20px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="geometric-container"></div>
+
+<header>
+  <h1>رياضيات x موهبة</h1>
+  <button id="admin-toggle">🛠️ لوحة التحكم</button>
+</header>
+
+<div class="teams">
+  <div class="team-box">
+    <input id="team1-name" value="الفريق 1">
+    <div class="team-score" id="team1-score">0</div>
+  </div>
+  <div class="team-box">
+    <input id="team2-name" value="الفريق 2">
+    <div class="team-score" id="team2-score">0</div>
+  </div>
+  <div class="team-box">
+    <input id="team3-name" value="الفريق 3">
+    <div class="team-score" id="team3-score">0</div>
+  </div>
+</div>
+
+<div class="powerups-container" id="powerups-container">
+  <div class="powerup" id="powerup-double" data-type="double">
+    <div class="powerup-count">3</div>
+    <div class="powerup-icon">⚡</div>
+    <div class="powerup-name">دبل النقاط</div>
+    <div class="powerup-desc">ضعف النقاط للفريق الفائز (لأسئلة 600)</div>
+  </div>
+  
+  <div class="powerup" id="powerup-pit" data-type="pit">
+    <div class="powerup-count">2</div>
+    <div class="powerup-icon">🕳️</div>
+    <div class="powerup-name">حفرة</div>
+    <div class="powerup-desc">خصم 600 من فريق آخر (لأسئلة 600)</div>
+  </div>
+  
+  <div class="powerup" id="powerup-block" data-type="block">
+    <div class="powerup-count">3</div>
+    <div class="powerup-icon">🚫</div>
+    <div class="powerup-name">منع إجابة</div>
+    <div class="powerup-desc">منع فريق من الإجابة على سؤال</div>
+  </div>
+</div>
+
+<div class="main-container">
+  <!-- صفحة الفئات -->
+  <div id="view-categories"></div>
+
+  <!-- صفحة الأسئلة -->
+  <div id="view-questions">
+    <div class="questions-header">
+      <h2 id="questions-title"></h2>
+      <button id="back-to-categories">↩️ رجوع للفئات</button>
+    </div>
+    <div class="questions-grid" id="questions-grid"></div>
+  </div>
+</div>
+
+<!-- نافذة السؤال -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal">
+    <h3 id="modal-title"></h3>
+    <img id="modal-image" class="question-image" style="display:none;">
+    <p id="modal-question"></p>
+    <div class="answer-box" id="answer-box">
+      <strong>الإجابة:</strong>
+      <p id="modal-answer"></p>
+    </div>
+    <div class="modal-buttons" id="modal-buttons"></div>
+  </div>
+</div>
+
+<!-- تأثير وسائل المساعدة -->
+<div class="powerup-effect" id="powerup-effect">
+  <h3 id="powerup-effect-title"></h3>
+  <p id="powerup-effect-description"></p>
+  <div class="powerup-effect-buttons" id="powerup-effect-buttons"></div>
+</div>
+
+<!-- لوحة التحكم -->
+<div class="admin-panel" id="admin-panel">
+  <h2>لوحة التحكم</h2>
+  <div id="admin-content"></div>
+
+  <div class="admin-actions">
+    <button class="btn close-admin">❌ إغلاق</button>
+    <button class="btn reset-btn">🔄 إعادة ضبط اللعبة</button>
+  </div>
+</div>
+
+<script>
+/* =========================
+   بيانات اللعبة - 6 فئات و9 أسئلة لكل فئة
+========================= */
+function genQuestions() {
+  return [
+    // 3 أسئلة بقيمة 200
+    { value: 200, text: "ما هي نتيجة جمع 48 + 72؟", answer: "120", image: "" },
+    { value: 200, text: "ما هو محيط المستطيل الذي طوله 8 سم وعرضه 5 سم؟", answer: "26 سم", image: "" },
+    { value: 200, text: "حل المعادلة: 2س + 10 = 24", answer: "س = 7", image: "" },
+    
+    // 3 أسئلة بقيمة 400
+    { value: 400, text: "ما هي مساحة المثلث الذي قاعدته 12 سم وارتفاعه 8 سم؟", answer: "48 سم²", image: "" },
+    { value: 400, text: "ما هو ناتج 125 × 8؟", answer: "1000", image: "" },
+    { value: 400, text: "ما هي قيمة جا 30°؟", answer: "0.5", image: "" },
+    
+    // 3 أسئلة بقيمة 600
+    { value: 600, text: "أوجد قيمة س في المعادلة: 2س² - 5س - 3 = 0", answer: "س = 3 أو س = -0.5", image: "" },
+    { value: 600, text: "ما هو حجم المكعب الذي طول حرفه 6 سم؟", answer: "216 سم³", image: "" },
+    { value: 600, text: "أوجد مشتقة الدالة: ق(س) = س³ + 2س² - 5س + 3", answer: "ق'(س) = 3س² + 4س - 5", image: "" }
+  ];
+}
+
+let categories = JSON.parse(localStorage.getItem("categories")) || [
+  { name: "الجبر الأساسي", image: "", questions: genQuestions() },
+  { name: "الهندسة المستوية", image: "", questions: genQuestions() },
+  { name: "الحساب الذهني", image: "", questions: genQuestions() },
+  { name: "المعادلات", image: "", questions: genQuestions() },
+  { name: "الهندسة الفراغية", image: "", questions: genQuestions() },
+  { name: "التفاضل والتكامل", image: "", questions: genQuestions() }
+];
+
+let scores = JSON.parse(localStorage.getItem("scores")) || {
+  team1: 0,
+  team2: 0,
+  team3: 0
+};
+
+let usedQuestions = JSON.parse(localStorage.getItem("usedQuestions")) || {};
+let currentCategoryIndex = null;
+let currentQuestionIndex = null;
+
+/* =========================
+   وسائل المساعدة
+========================= */
+let powerups = JSON.parse(localStorage.getItem("powerups")) || {
+  double: { count: 3, active: false },
+  pit: { count: 2, active: false },
+  block: { count: 3, active: false }
+};
+
+let blockedTeams = JSON.parse(localStorage.getItem("blockedTeams")) || {};
+let activePowerup = null;
+
+/* =========================
+   تحديث وسائل المساعدة
+========================= */
+function updatePowerups() {
+  Object.keys(powerups).forEach(type => {
+    const powerup = document.getElementById(`powerup-${type}`);
+    if (powerup) {
+      const countElem = powerup.querySelector('.powerup-count');
+      if (countElem) {
+        countElem.textContent = powerups[type].count;
+      }
+      
+      // تحديث حالة الوسيلة
+      if (powerups[type].active) {
+        powerup.classList.add('active');
+        powerup.classList.remove('disabled');
+      } else if (powerups[type].count <= 0) {
+        powerup.classList.add('disabled');
+        powerup.classList.remove('active');
+      } else {
+        powerup.classList.remove('active', 'disabled');
+      }
+    }
+  });
+  
+  localStorage.setItem("powerups", JSON.stringify(powerups));
+}
+
+/* =========================
+   بناء الأشكال الهندسية الرباعية
+========================= */
+function createGeometricShapes() {
+  const container = document.getElementById("geometric-container");
+  if (!container) return;
+  
+  container.innerHTML = "";
+  
+  const shapes = ['square', 'diamond', 'cross', 'rectangle'];
+  const colors = ['#1e40af', '#3b82f6', '#2563eb', '#1d4ed8'];
+  
+  for (let i = 0; i < 15; i++) {
+    const shape = document.createElement('div');
+    const shapeType = shapes[Math.floor(Math.random() * shapes.length)];
+    shape.className = `geometric-shape ${shapeType}`;
+    
+    // إعدادات عشوائية
+    shape.style.left = `${Math.random() * 100}%`;
+    shape.style.top = `${Math.random() * 100}%`;
+    shape.style.opacity = `${Math.random() * 0.1 + 0.05}`;
+    shape.style.animationDuration = `${Math.random() * 20 + 10}s`;
+    shape.style.animationDelay = `${Math.random() * 5}s`;
+    shape.style.zIndex = `${Math.floor(Math.random() * 2)}`;
+    
+    container.appendChild(shape);
+  }
+}
+
+/* =========================
+   بناء صفحة الفئات
+========================= */
+function buildCategoriesView() {
+  const container = document.getElementById("view-categories");
+  if (!container) return;
+  
+  container.innerHTML = "";
+
+  categories.forEach((cat, ci) => {
+    const card = document.createElement("div");
+    card.className = "category-card";
+
+    const img = document.createElement("img");
+    img.src = cat.image || "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80";
+    img.alt = cat.name;
+    card.appendChild(img);
+
+    const overlay = document.createElement("div");
+    overlay.className = "cat-overlay";
+
+    const name = document.createElement("div");
+    name.className = "cat-name";
+    name.textContent = cat.name;
+
+    overlay.appendChild(name);
+    card.appendChild(overlay);
+
+    card.onclick = () => openCategoryQuestions(ci);
+
+    container.appendChild(card);
+  });
+
+  document.getElementById("view-categories").style.display = "grid";
+  document.getElementById("view-questions").style.display = "none";
+}
+
+/* =========================
+   فتح صفحة الأسئلة للفئة
+========================= */
+function openCategoryQuestions(ci) {
+  currentCategoryIndex = ci;
+  const cat = categories[ci];
+
+  const title = document.getElementById("questions-title");
+  if (title) title.textContent = cat.name;
+  
+  const grid = document.getElementById("questions-grid");
+  if (!grid) return;
+  
+  grid.innerHTML = "";
+
+  cat.questions.forEach((q, qi) => {
+    const tile = document.createElement("div");
+    tile.className = "question-tile";
+    tile.setAttribute("data-value", q.value);
+
+    const key = `${ci}-${qi}`;
+    if (usedQuestions[key]) {
+      tile.classList.add("used");
+    }
+
+    tile.innerHTML = `
+      <div class="question-value">${q.value}</div>
+      <div class="question-number">سؤال ${qi + 1}</div>
+    `;
+
+    tile.onclick = () => {
+      if (!usedQuestions[key]) openQuestion(ci, qi);
+    };
+
+    grid.appendChild(tile);
+  });
+
+  document.getElementById("view-categories").style.display = "none";
+  document.getElementById("view-questions").style.display = "block";
+}
+
+/* زر الرجوع */
+const backButton = document.getElementById("back-to-categories");
+if (backButton) {
+  backButton.onclick = () => {
+    document.getElementById("view-questions").style.display = "none";
+    document.getElementById("view-categories").style.display = "grid";
+  };
+}
+
+/* =========================
+   نافذة السؤال
+========================= */
+function openQuestion(catIndex, qIndex) {
+  currentQuestionIndex = qIndex;
+  const q = categories[catIndex].questions[qIndex];
+
+  const modalTitle = document.getElementById("modal-title");
+  if (modalTitle) {
+    modalTitle.textContent = `${categories[catIndex].name} — ${q.value} نقطة`;
+  }
+
+  const modalQuestion = document.getElementById("modal-question");
+  if (modalQuestion) {
+    modalQuestion.textContent = q.text;
+  }
+
+  const img = document.getElementById("modal-image");
+  if (img) {
+    img.src = q.image || "";
+    img.style.display = q.image ? "block" : "none";
+  }
+
+  const modalAnswer = document.getElementById("modal-answer");
+  if (modalAnswer) {
+    modalAnswer.textContent = q.answer;
+  }
+  
+  const answerBox = document.getElementById("answer-box");
+  if (answerBox) {
+    answerBox.style.display = "none";
+  }
+
+  const btns = document.getElementById("modal-buttons");
+  if (!btns) return;
+  
+  btns.innerHTML = "";
+
+  // تحقق إذا كانت هناك وسيلة منع إجابة نشطة
+  const isBlocked = blockedTeams[`${catIndex}-${qIndex}`];
+  
+  ["team1", "team2", "team3"].forEach((team, index) => {
+    const teamNumber = index + 1;
+    const isTeamBlocked = isBlocked && isBlocked.includes(teamNumber);
+    
+    const b = document.createElement("button");
+    b.className = isTeamBlocked ? "btn btn-block" : "btn btn-team";
+    
+    const teamNameElem = document.getElementById(`${team}-name`);
+    const teamName = teamNameElem ? teamNameElem.value : team;
+    
+    if (isTeamBlocked) {
+      b.innerHTML = `🚫 ${teamName} (محظور)`;
+      b.disabled = true;
+    } else {
+      b.innerHTML = `➕ ${q.value} نقطة لـ ${teamName}`;
+      b.onclick = () => {
+        let points = q.value;
+        
+        // تطبيق دبل النقاط إذا كان سؤال 600 والوسيلة نشطة
+        if (q.value === 600 && activePowerup === 'double') {
+          points *= 2;
+          powerups.double.count--;
+          powerups.double.active = false;
+          activePowerup = null;
+          updatePowerups();
+        }
+        
+        awardPoints(team, catIndex, qIndex, points);
+      };
+    }
+    
+    btns.appendChild(b);
+  });
+
+  // زر إجابة خاطئة
+  const wrong = document.createElement("button");
+  wrong.className = "btn btn-wrong";
+  wrong.innerHTML = "❌ إجابة خاطئة";
+  wrong.onclick = () => markUsed(catIndex, qIndex);
+  btns.appendChild(wrong);
+
+  // زر إظهار الإجابة
+  const show = document.createElement("button");
+  show.className = "btn btn-show";
+  show.innerHTML = "👁️ إظهار الإجابة";
+  show.onclick = () => {
+    const box = document.getElementById("answer-box");
+    if (box) {
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    }
+  };
+  btns.appendChild(show);
+
+  // تطبيق وسيلة الحفرة
+  if (q.value === 600 && activePowerup === 'pit') {
+    const pit = document.createElement("button");
+    pit.className = "btn btn-wrong";
+    pit.innerHTML = "🕳️ تطبيق الحفرة";
+    pit.onclick = () => applyPit(catIndex, qIndex);
+    btns.appendChild(pit);
+  }
+
+  // تطبيق وسيلة منع إجابة
+  if (activePowerup === 'block') {
+    const block = document.createElement("button");
+    block.className = "btn btn-block";
+    block.innerHTML = "🚫 منع فريق من الإجابة";
+    block.onclick = () => applyBlock(catIndex, qIndex);
+    btns.appendChild(block);
+  }
+
+  const modalBackdrop = document.getElementById("modal-backdrop");
+  if (modalBackdrop) {
+    modalBackdrop.style.display = "flex";
+  }
+}
+
+/* =========================
+   تطبيق وسائل المساعدة
+========================= */
+function activatePowerup(type) {
+  if (powerups[type].count <= 0) return;
+  
+  activePowerup = type;
+  powerups[type].active = true;
+  updatePowerups();
+  
+  // إغلاق نافذة السؤال إذا كانت مفتوحة
+  const modalBackdrop = document.getElementById("modal-backdrop");
+  if (modalBackdrop) {
+    modalBackdrop.style.display = "none";
+  }
+  
+  // إظهار رسالة تأكيد
+  let message = "";
+  switch(type) {
+    case 'double':
+      message = "⚡ وسيلة 'دبل النقاط' مفعلة. ستضاعف نقاط سؤال 600 للفريق الفائز.";
+      break;
+    case 'pit':
+      message = "🕳️ وسيلة 'الحفرة' مفعلة. ستظهر خيار لخصم 600 نقطة من فريق آخر.";
+      break;
+    case 'block':
+      message = "🚫 وسيلة 'منع إجابة' مفعلة. ستظهر خيار لمنع فريق من الإجابة على هذا السؤال.";
+      break;
+  }
+  
+  alert(message);
+}
+
+function applyPit(catIndex, qIndex) {
+  const effectDiv = document.getElementById("powerup-effect");
+  const title = document.getElementById("powerup-effect-title");
+  const desc = document.getElementById("powerup-effect-description");
+  const buttons = document.getElementById("powerup-effect-buttons");
+  
+  if (!effectDiv || !title || !desc || !buttons) return;
+  
+  title.textContent = "🕳️ تطبيق الحفرة";
+  desc.textContent = "اختر الفريق الذي تريد خصم 600 نقطة منه:";
+  buttons.innerHTML = "";
+  
+  ["team1", "team2", "team3"].forEach((team, index) => {
+    const teamNameElem = document.getElementById(`${team}-name`);
+    const teamName = teamNameElem ? teamNameElem.value : team;
+    
+    const btn = document.createElement("button");
+    btn.className = "btn btn-wrong";
+    btn.textContent = `خصم 600 من ${teamName}`;
+    btn.onclick = () => {
+      scores[team] -= 600;
+      localStorage.setItem("scores", JSON.stringify(scores));
+      document.getElementById(`${team}-score`).textContent = scores[team];
+      
+      powerups.pit.count--;
+      powerups.pit.active = false;
+      activePowerup = null;
+      updatePowerups();
+      
+      effectDiv.style.display = "none";
+      alert(`تم خصم 600 نقطة من ${teamName}`);
+    };
+    buttons.appendChild(btn);
+  });
+  
+  const cancel = document.createElement("button");
+  cancel.className = "btn";
+  cancel.textContent = "إلغاء";
+  cancel.onclick = () => {
+    effectDiv.style.display = "none";
+  };
+  buttons.appendChild(cancel);
+  
+  effectDiv.style.display = "block";
+}
+
+function applyBlock(catIndex, qIndex) {
+  const effectDiv = document.getElementById("powerup-effect");
+  const title = document.getElementById("powerup-effect-title");
+  const desc = document.getElementById("powerup-effect-description");
+  const buttons = document.getElementById("powerup-effect-buttons");
+  
+  if (!effectDiv || !title || !desc || !buttons) return;
+  
+  title.textContent = "🚫 منع فريق من الإجابة";
+  desc.textContent = "اختر الفريق الذي تريد منعه من الإجابة على هذا السؤال:";
+  buttons.innerHTML = "";
+  
+  ["team1", "team2", "team3"].forEach((team, index) => {
+    const teamNameElem = document.getElementById(`${team}-name`);
+    const teamName = teamNameElem ? teamNameElem.value : team;
+    
+    const btn = document.createElement("button");
+    btn.className = "btn btn-block";
+    btn.textContent = `منع ${teamName}`;
+    btn.onclick = () => {
+      const key = `${catIndex}-${qIndex}`;
+      if (!blockedTeams[key]) {
+        blockedTeams[key] = [];
+      }
+      blockedTeams[key].push(index + 1);
+      localStorage.setItem("blockedTeams", JSON.stringify(blockedTeams));
+      
+      powerups.block.count--;
+      powerups.block.active = false;
+      activePowerup = null;
+      updatePowerups();
+      
+      effectDiv.style.display = "none";
+      
+      // إعادة فتح السؤال مع التحديث
+      openQuestion(catIndex, qIndex);
+    };
+    buttons.appendChild(btn);
+  });
+  
+  const cancel = document.createElement("button");
+  cancel.className = "btn";
+  cancel.textContent = "إلغاء";
+  cancel.onclick = () => {
+    effectDiv.style.display = "none";
+  };
+  buttons.appendChild(cancel);
+  
+  effectDiv.style.display = "block";
+}
+
+/* إغلاق النافذة عند الضغط خارجها */
+const modalBackdrop = document.getElementById("modal-backdrop");
+if (modalBackdrop) {
+  modalBackdrop.onclick = e => {
+    if (e.target.id === "modal-backdrop") {
+      e.target.style.display = "none";
+      // إلغاء تفعيل وسائل المساعدة
+      if (activePowerup) {
+        powerups[activePowerup].active = false;
+        activePowerup = null;
+        updatePowerups();
+      }
+    }
+  };
+}
+
+/* =========================
+   النقاط
+========================= */
+function awardPoints(team, catIndex, qIndex, points = null) {
+  const q = categories[catIndex].questions[qIndex];
+  const value = points || q.value;
+  
+  scores[team] += value;
+  localStorage.setItem("scores", JSON.stringify(scores));
+  
+  const scoreElem = document.getElementById(`${team}-score`);
+  if (scoreElem) {
+    scoreElem.textContent = scores[team];
+  }
+  
+  markUsed(catIndex, qIndex);
+}
+
+function markUsed(catIndex, qIndex) {
+  usedQuestions[`${catIndex}-${qIndex}`] = true;
+  localStorage.setItem("usedQuestions", JSON.stringify(usedQuestions));
+  
+  const modalBackdrop = document.getElementById("modal-backdrop");
+  if (modalBackdrop) {
+    modalBackdrop.style.display = "none";
+  }
+  
+  // إلغاء تفعيل وسائل المساعدة
+  if (activePowerup) {
+    powerups[activePowerup].active = false;
+    activePowerup = null;
+    updatePowerups();
+  }
+  
+  openCategoryQuestions(catIndex);
+}
+
+/* تحميل النقاط */
+const team1Score = document.getElementById("team1-score");
+if (team1Score) team1Score.textContent = scores.team1;
+
+const team2Score = document.getElementById("team2-score");
+if (team2Score) team2Score.textContent = scores.team2;
+
+const team3Score = document.getElementById("team3-score");
+if (team3Score) team3Score.textContent = scores.team3;
+
+/* =========================
+   إضافة أحداث لوسائل المساعدة
+========================= */
+document.addEventListener('DOMContentLoaded', function() {
+  const powerupElements = document.querySelectorAll('.powerup');
+  powerupElements.forEach(powerup => {
+    powerup.addEventListener('click', function() {
+      const type = this.getAttribute('data-type');
+      if (powerups[type].count > 0 && !this.classList.contains('disabled')) {
+        activatePowerup(type);
+      }
+    });
+  });
+});
+
+/* =========================
+   لوحة التحكم
+========================= */
+const adminPanel = document.getElementById("admin-panel");
+const adminToggle = document.getElementById("admin-toggle");
+const adminContent = document.getElementById("admin-content");
+
+if (adminToggle) {
+  adminToggle.onclick = openAdminPanel;
+}
+
+function openAdminPanel() {
+  if (!adminContent || !adminPanel) return;
+  
+  adminContent.innerHTML = "";
+
+  /* الفئات */
+  categories.forEach((cat, ci) => {
+    const sec = document.createElement("div");
+    sec.className = "admin-section";
+
+    sec.innerHTML = `
+      <h3 style="color:#1e40af;margin-bottom:10px;font-size:20px;">📁 فئة ${ci + 1}: ${cat.name}</h3>
+
+      <label>اسم الفئة:</label>
+      <input type="text" id="cat-name-${ci}" value="${cat.name}" placeholder="أدخل اسم الفئة">
+
+      <label>صورة الفئة:</label>
+      <input type="file" id="cat-img-${ci}" accept="image/*">
+      ${cat.image ? `<img src="${cat.image}" id="cat-preview-${ci}" style="width:200px;display:block" class="preview-img">` : ''}
+    `;
+
+    adminContent.appendChild(sec);
+
+    const imgInput = document.getElementById(`cat-img-${ci}`);
+    if (imgInput) {
+      imgInput.onchange = function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        
+        const reader = new FileReader();
+        reader.onload = function() {
+          categories[ci].image = reader.result;
+          let preview = document.getElementById(`cat-preview-${ci}`);
+          if (!preview) {
+            preview = document.createElement('img');
+            preview.id = `cat-preview-${ci}`;
+            preview.style.width = '200px';
+            preview.style.display = 'block';
+            preview.className = 'preview-img';
+            imgInput.parentNode.appendChild(preview);
+          }
+          preview.src = reader.result;
+          preview.style.display = "block";
+          saveAll();
+          buildCategoriesView();
+        };
+        reader.readAsDataURL(file);
+      };
+    }
+  });
+
+  /* الأسئلة */
+  const qTitle = document.createElement("h2");
+  qTitle.innerHTML = "📝 الأسئلة (9 أسئلة لكل فئة: 3×200، 3×400، 3×600)";
+  qTitle.style.color = "#1e40af";
+  qTitle.style.margin = "30px 0 20px 0";
+  qTitle.style.fontSize = "24px";
+  adminContent.appendChild(qTitle);
+
+  categories.forEach((cat, ci) => {
+    const catTitle = document.createElement("h3");
+    catTitle.innerHTML = `🎯 فئة: ${cat.name}`;
+    catTitle.style.color = "#3b82f6";
+    catTitle.style.margin = "20px 0 15px 0";
+    catTitle.style.fontSize = "20px";
+    adminContent.appendChild(catTitle);
+
+    cat.questions.forEach((q, qi) => {
+      const sec = document.createElement("div");
+      sec.className = "admin-section";
+      
+      // تحديد لون القيمة
+      let valueColor = "#1e40af";
+      if (q.value === 200) valueColor = "#059669";
+      else if (q.value === 400) valueColor = "#d97706";
+      else if (q.value === 600) valueColor = "#dc2626";
+
+      sec.innerHTML = `
+        <h4 style="color:${valueColor};margin-bottom:12px;font-size:16px;">
+          🔹 ${q.value} نقطة (سؤال ${qi + 1})
+        </h4>
+
+        <label>نص السؤال:</label>
+        <textarea id="q-text-${ci}-${qi}" placeholder="أدخل نص السؤال هنا">${q.text}</textarea>
+
+        <label>الإجابة:</label>
+        <textarea id="q-answer-${ci}-${qi}" placeholder="أدخل الإجابة الصحيحة">${q.answer}</textarea>
+
+        <label>صورة السؤال:</label>
+        <input type="file" id="q-img-${ci}-${qi}" accept="image/*">
+        ${q.image ? `<img src="${q.image}" id="q-preview-${ci}-${qi}" style="width:200px;display:block" class="preview-img">` : ''}
+      `;
+
+      adminContent.appendChild(sec);
+
+      const qImgInput = document.getElementById(`q-img-${ci}-${qi}`);
+      if (qImgInput) {
+        qImgInput.onchange = function(e) {
+          const file = e.target.files[0];
+          if (!file) return;
+          
+          const reader = new FileReader();
+          reader.onload = function() {
+            categories[ci].questions[qi].image = reader.result;
+            let preview = document.getElementById(`q-preview-${ci}-${qi}`);
+            if (!preview) {
+              preview = document.createElement('img');
+              preview.id = `q-preview-${ci}-${qi}`;
+              preview.style.width = '200px';
+              preview.style.display = 'block';
+              preview.className = 'preview-img';
+              qImgInput.parentNode.appendChild(preview);
+            }
+            preview.src = reader.result;
+            preview.style.display = "block";
+            saveAll();
+          };
+          reader.readAsDataURL(file);
+        };
+      }
+    });
+  });
+
+  adminPanel.style.display = "block";
+}
+
+/* إغلاق لوحة التحكم */
+document.addEventListener("click", e => {
+  if (e.target.classList.contains("close-admin")) {
+    saveAll();
+    if (adminPanel) {
+      adminPanel.style.display = "none";
+    }
+    buildCategoriesView();
+  }
+});
+
+/* حفظ كل شيء */
+function saveAll() {
+  categories.forEach((cat, ci) => {
+    const nameInput = document.getElementById(`cat-name-${ci}`);
+    if (nameInput) cat.name = nameInput.value;
+  });
+
+  categories.forEach((cat, ci) => {
+    cat.questions.forEach((q, qi) => {
+      const t = document.getElementById(`q-text-${ci}-${qi}`);
+      const a = document.getElementById(`q-answer-${ci}-${qi}`);
+      if (t) q.text = t.value;
+      if (a) q.answer = a.value;
+    });
+  });
+
+  localStorage.setItem("categories", JSON.stringify(categories));
+}
+
+/* إعادة ضبط اللعبة */
+const resetBtn = document.querySelector(".reset-btn");
+if (resetBtn) {
+  resetBtn.onclick = function() {
+    if (!confirm("⚠️ هل أنت متأكد من إعادة ضبط اللعبة بالكامل؟ سيتم حذف جميع النقاط والأسئلة المستخدمة ووسائل المساعدة.")) return;
+    localStorage.clear();
+    location.reload();
+  };
+}
+
+/* تشغيل أولي */
+createGeometricShapes();
+buildCategoriesView();
+updatePowerups();
+
+// تحديث الأشكال كل 30 ثانية
+setInterval(createGeometricShapes, 30000);
+
+// حفظ التغييرات عند تعديل أسماء الفرق
+['team1', 'team2', 'team3'].forEach(team => {
+  const teamInput = document.getElementById(`${team}-name`);
+  if (teamInput) {
+    teamInput.addEventListener('input', () => {
+      setTimeout(saveAll, 100);
+    });
+  }
+});
+</script>
+
+</body>
+</html>
